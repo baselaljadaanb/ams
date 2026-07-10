@@ -1,0 +1,21 @@
+<div class="toast-container" x-data="toast()">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  {% for category, message in messages %}
+  <div x-data="{ show: true }"
+       x-show="show"
+       x-init="setTimeout(() => show = false, 5000)"
+       x-transition:leave="transition-opacity duration-200"
+       x-transition:leave-start="opacity-100"
+       x-transition:leave-end="opacity-0"
+       class="toast toast-{{ category }}">
+    <i data-lucide="{% if category == 'error' %}alert-circle{% elif category == 'success' %}check-circle{% elif category == 'warning' %}alert-triangle{% else %}info{% endif %}"></i>
+    <span class="flex-1">{{ message }}</span>
+    <button @click="show = false" class="opacity-60 hover:opacity-100 transition-opacity">
+      <i data-lucide="x" class="w-3 h-3"></i>
+    </button>
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% endwith %}
+</div>

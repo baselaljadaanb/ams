@@ -1,0 +1,102 @@
+{% extends "layouts/dashboard_layout.html" %}
+{% block page_title %}لوحة التحكم{% endblock %}
+{% block dashboard_content %}
+<div class="page-header">
+    <h1 class="page-title">لوحة التحكم</h1>
+    <p class="page-subtitle">نظرة عامة على نظام إدارة الجنود</p>
+</div>
+{% if role == "admin" %}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+    <div class="card p-5">
+        <div class="flex items-center justify-between">
+            <div><p class="text-xs font-medium text-gray-500 uppercase tracking-wider">إجمالي الجنود</p><p class="mt-1 text-2xl font-bold text-[#0A1628]">{{ total_soldiers }}</p></div>
+            <div class="w-11 h-11 bg-indigo-50 rounded-xl flex items-center justify-center"><i data-lucide="users" class="w-5 h-5 text-indigo-600"></i></div>
+        </div>
+    </div>
+    <div class="card p-5">
+        <div class="flex items-center justify-between">
+            <div><p class="text-xs font-medium text-gray-500 uppercase tracking-wider">المجموعات</p><p class="mt-1 text-2xl font-bold text-[#0A1628]">{{ total_groups }}</p></div>
+            <div class="w-11 h-11 bg-purple-50 rounded-xl flex items-center justify-center"><i data-lucide="layers" class="w-5 h-5 text-purple-600"></i></div>
+        </div>
+    </div>
+    <div class="card p-5">
+        <div class="flex items-center justify-between">
+            <div><p class="text-xs font-medium text-gray-500 uppercase tracking-wider">القادة</p><p class="mt-1 text-2xl font-bold text-[#0A1628]">{{ total_leaders }}</p></div>
+            <div class="w-11 h-11 bg-amber-50 rounded-xl flex items-center justify-center"><i data-lucide="shield" class="w-5 h-5 text-amber-600"></i></div>
+        </div>
+    </div>
+    <div class="card p-5">
+        <div class="flex items-center justify-between">
+            <div><p class="text-xs font-medium text-gray-500 uppercase tracking-wider">حضور اليوم</p><p class="mt-1 text-2xl font-bold text-emerald-700">{{ present }}</p></div>
+            <div class="w-11 h-11 bg-emerald-50 rounded-xl flex items-center justify-center"><i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i></div>
+        </div>
+    </div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="card p-6">
+        <div class="flex items-center justify-between mb-5"><h3 class="font-bold text-[#0A1628]">المجموعات</h3><i data-lucide="layers" class="w-5 h-5 text-[#1E3A5F]"></i></div>
+        {% if groups %}
+        <div class="space-y-3">
+            {% for g in groups %}
+            <div class="flex items-center justify-between py-2.5 px-3 bg-gray-50/60 rounded-lg">
+                <span class="text-sm font-medium text-[#0A1628]">{{ g.group_name }}</span>
+                <span class="badge {% if g.is_complete %}bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20{% else %}bg-amber-50 text-amber-700 ring-1 ring-amber-600/20{% endif %}">{% if g.is_complete %}مكتمل{% else %}غير مكتمل{% endif %}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state py-8"><i data-lucide="layers" class="empty-state-icon"></i><h3 class="empty-state-title">لا توجد مجموعات</h3></div>
+        {% endif %}
+    </div>
+    <div class="card p-6">
+        <div class="flex items-center justify-between mb-5"><h3 class="font-bold text-[#0A1628]">الإجراءات السريعة</h3><i data-lucide="zap" class="w-5 h-5 text-[#1E3A5F]"></i></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <a href="{{ url_for('attendance.admin_history') }}" class="flex items-center gap-3 p-4 bg-emerald-50 rounded-xl hover:bg-emerald-100 transition-colors group"><i data-lucide="clipboard-check" class="w-5 h-5 text-emerald-600"></i><span class="text-sm font-medium text-emerald-800 group-hover:text-emerald-900">سجل الحضور</span></a>
+            <a href="{{ url_for('soldiers.list_soldiers') }}" class="flex items-center gap-3 p-4 bg-indigo-50 rounded-xl hover:bg-indigo-100 transition-colors group"><i data-lucide="user-plus" class="w-5 h-5 text-indigo-600"></i><span class="text-sm font-medium text-indigo-800 group-hover:text-indigo-900">إدارة الجنود</span></a>
+            <a href="{{ url_for('groups.list_groups') }}" class="flex items-center gap-3 p-4 bg-purple-50 rounded-xl hover:bg-purple-100 transition-colors group"><i data-lucide="layers" class="w-5 h-5 text-purple-600"></i><span class="text-sm font-medium text-purple-800 group-hover:text-purple-900">إدارة المجموعات</span></a>
+            <a href="{{ url_for('reports.daily_report') }}" class="flex items-center gap-3 p-4 bg-amber-50 rounded-xl hover:bg-amber-100 transition-colors group"><i data-lucide="file-text" class="w-5 h-5 text-amber-600"></i><span class="text-sm font-medium text-amber-800 group-hover:text-amber-900">التقارير</span></a>
+        </div>
+    </div>
+</div>
+<div class="card p-6 mb-8">
+    <div class="flex items-center justify-between mb-5"><h3 class="font-bold text-[#0A1628]">الاتجاه الأسبوعي</h3><i data-lucide="trending-up" class="w-5 h-5 text-[#1E3A5F]"></i></div>
+    <canvas id="weeklyChart"></canvas>
+</div>
+{% else %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="card p-6">
+        <div class="flex items-center justify-between mb-5"><h3 class="font-bold text-[#0A1628]">{{ group_name }}</h3><i data-lucide="users" class="w-5 h-5 text-[#1E3A5F]"></i></div>
+        <div class="space-y-2 mb-4">
+            <div class="flex items-center justify-between text-sm"><span class="text-gray-500">إجمالي الجنود</span><span class="font-medium text-[#0A1628]">{{ total_soldiers }}</span></div>
+            <div class="flex items-center justify-between text-sm"><span class="text-gray-500">تم التسجيل</span><span class="font-medium text-emerald-700">{{ recorded_soldiers }}</span></div>
+            <div class="flex items-center justify-between text-sm"><span class="text-gray-500">المتبقي</span><span class="font-medium text-amber-700">{{ remaining_soldiers }}</span></div>
+        </div>
+        <div>
+            <div class="flex items-center justify-between text-sm mb-1.5"><span class="text-gray-500">نسبة التقدم</span><span class="font-semibold text-[#0A1628]">{{ progress }}%</span></div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5"><div class="bg-emerald-600 h-2.5 rounded-full transition-all" style="width:{{ progress }}%"></div></div>
+        </div>
+    </div>
+    <div class="card p-6">
+        <div class="flex items-center justify-between mb-5"><h3 class="font-bold text-[#0A1628]">الجنود</h3><i data-lucide="list" class="w-5 h-5 text-[#1E3A5F]"></i></div>
+        {% if soldiers %}
+        <div class="space-y-2">
+            {% for s in soldiers %}
+            <div class="flex items-center justify-between py-2 px-3 bg-gray-50/60 rounded-lg">
+                <div class="flex items-center gap-2.5">
+                    <span class="formation-dot {% if s.status == 'present' %}bg-emerald-500{% elif s.status == 'absent_justified' %}bg-amber-400{% elif s.status == 'absent_unjustified' %}bg-red-400{% else %}bg-gray-300{% endif %}"></span>
+                    <span class="text-sm font-medium text-[#0A1628]">{{ s.full_name }}</span>
+                    <span class="text-xs font-mono text-gray-500">{{ s.military_number }}</span>
+                </div>
+                <span class="text-xs font-medium {% if s.status == 'present' %}text-emerald-700{% elif s.status == 'absent_justified' %}text-amber-700{% elif s.status == 'absent_unjustified' %}text-red-700{% else %}text-gray-500{% endif %}">
+                    {% if s.status == 'present' %}حاضر{% elif s.status == 'absent_justified' %}غياب مبرر{% elif s.status == 'absent_unjustified' %}غياب غير مبرر{% else %}غير مسجل{% endif %}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state py-8"><i data-lucide="users" class="empty-state-icon"></i><h3 class="empty-state-title">لا يوجد جنود</h3></div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

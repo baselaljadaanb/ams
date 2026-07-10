@@ -1,0 +1,26 @@
+{% extends "layouts/base.html" %}
+
+{% block body %}
+<div class="min-h-screen flex" x-data="sidebar()">
+  {% include "components/sidebar.html" %}
+
+  <div class="flex-1 flex flex-col min-w-0" style="margin-right: 0;">
+    {% include "components/navbar.html" %}
+
+    <main class="flex-1 page-container fade-in">
+      {% block dashboard_content %}{% endblock %}
+    </main>
+  </div>
+
+  <div x-show="mobileOpen"
+       x-transition:enter="transition-opacity duration-150"
+       x-transition:enter-start="opacity-0"
+       x-transition:enter-end="opacity-100"
+       x-transition:leave="transition-opacity duration-150"
+       x-transition:leave-start="opacity-100"
+       x-transition:leave-end="opacity-0"
+       @click="closeMobile()"
+       class="fixed inset-0 bg-navy-900/60 z-20 md:hidden">
+  </div>
+</div>
+{% endblock %}

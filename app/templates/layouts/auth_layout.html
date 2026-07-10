@@ -1,0 +1,15 @@
+{% extends "layouts/base.html" %}
+{% block title %}تسجيل الدخول{% endblock %}
+
+{% block body %}
+<div class="auth-page">
+  <div class="auth-card fade-in">
+    <div class="auth-logo">
+      <i data-lucide="clipboard-check"></i>
+    </div>
+    <h1 class="auth-title">نظام إدارة الحضور</h1>
+    <p class="auth-subtitle">{% block auth_subtitle %}تسجيل الدخول{% endblock %}</p>
+    {% block content %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

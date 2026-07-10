@@ -1,0 +1,52 @@
+{% extends "layouts/dashboard_layout.html" %}
+{% block page_title %}نقل جندي{% endblock %}
+{% block dashboard_content %}
+<div class="max-w-2xl mx-auto">
+    <div class="page-header">
+        <h1 class="page-title">نقل جندي</h1>
+        <p class="page-subtitle">نقل الجندي إلى مجموعة أخرى</p>
+    </div>
+    <div class="card p-6">
+        <div class="bg-blue-50/50 rounded-xl border border-blue-100 p-4 mb-6">
+            <div class="flex items-center gap-4">
+                <div class="flex-shrink-0 w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
+                    <i data-lucide="shield" class="w-6 h-6 text-blue-600"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-[#0A1628]">{{ soldier.full_name }}</h3>
+                    <p class="text-sm text-gray-500 font-mono">الرقم العسكري: {{ soldier.military_number }}</p>
+                </div>
+            </div>
+        </div>
+        <form method="POST" action="{{ url_for('soldiers.transfer_soldier', soldier_id=soldier.id) }}" class="space-y-5">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div>
+                <label class="form-label">المجموعة الحالية</label>
+                <input type="text" value="{{ soldier.group.name if soldier.group else '—' }}"
+                       class="form-input bg-gray-50 text-gray-500 cursor-not-allowed" readonly disabled>
+            </div>
+            <div>
+                <label for="new_group_id" class="form-label">المجموعة الجديدة</label>
+                <select id="new_group_id" name="new_group_id" class="form-select" required>
+                    <option value="">اختر المجموعة الجديدة...</option>
+                    {% for g in groups %}
+                    {% if g.id != soldier.group_id %}
+                    <option value="{{ g.id }}">{{ g.name }}</option>
+                    {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+                <a href="{{ url_for('soldiers.list_soldiers') }}" class="btn-ghost">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                    إلغاء
+                </a>
+                <button type="submit" class="btn text-white bg-amber-500 hover:bg-amber-600 focus:ring-amber-500 active:bg-amber-700 btn">
+                    <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                    نقل الجندي
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

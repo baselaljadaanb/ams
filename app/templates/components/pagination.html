@@ -1,0 +1,31 @@
+<nav aria-label="Pagination" class="pagination">
+  <p class="pagination-info">
+    الصفحة <strong>{{ pagination.page }}</strong> من <strong>{{ pagination.total_pages }}</strong>
+    <span class="text-gray-300 mx-1">|</span>
+    <strong>{{ pagination.total }}</strong> إجمالي
+  </p>
+  <div class="pagination-btns">
+    {% if pagination.has_prev %}
+    <a href="?{% for key, value in request.args.items() %}{% if key not in ('page', 'per_page') %}{{ key }}={{ value | urlencode }}&{% endif %}{% endfor %}page={{ pagination.prev_page }}&per_page={{ pagination.per_page }}"
+       class="pg-btn">
+      <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+    </a>
+    {% else %}
+    <span class="pg-btn pg-btn-disabled"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></span>
+    {% endif %}
+
+    {% for p in pagination.pages %}
+    <a href="?{% for key, value in request.args.items() %}{% if key not in ('page', 'per_page') %}{{ key }}={{ value | urlencode }}&{% endif %}{% endfor %}page={{ p }}&per_page={{ pagination.per_page }}"
+       class="pg-btn {% if p == pagination.page %}pg-btn-active{% endif %}">{{ p }}</a>
+    {% endfor %}
+
+    {% if pagination.has_next %}
+    <a href="?{% for key, value in request.args.items() %}{% if key not in ('page', 'per_page') %}{{ key }}={{ value | urlencode }}&{% endif %}{% endfor %}page={{ pagination.next_page }}&per_page={{ pagination.per_page }}"
+       class="pg-btn">
+      <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+    </a>
+    {% else %}
+    <span class="pg-btn pg-btn-disabled"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></span>
+    {% endif %}
+  </div>
+</nav>

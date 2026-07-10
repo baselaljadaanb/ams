@@ -1,0 +1,85 @@
+{% extends "layouts/dashboard_layout.html" %}
+{% block page_title %}تقرير الجنود{% endblock %}
+{% block dashboard_content %}
+<div class="page-header">
+    <h1 class="page-title">تقرير الجنود</h1>
+    <p class="page-subtitle">قائمة الجنود مع إحصائيات الحضور</p>
+</div>
+<div class="bg-white rounded-lg border border-gray-100 p-5 mb-6">
+    <form method="GET" action="{{ url_for('reports.soldier_report') }}" class="flex flex-wrap items-end gap-4">
+        <div><label class="form-label">بحث</label><input type="text" name="search" value="{{ search }}" placeholder="اسم الجندي..." class="form-input"></div>
+        <div><label class="form-label">المجموعة</label>
+            <select name="group_id" class="form-select">
+                <option value="">كل المجموعات</option>
+                {% for g in groups %}
+                <option value="{{ g.id }}" {% if selected_group_id == g.id|string or selected_group_id == g.id.hex %}selected{% endif %}>{{ g.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn-primary"><i data-lucide="search" class="w-4 h-4"></i> تطبيق</button>
+    </form>
+</div>
+<div class="card overflow-hidden">
+    <div class="table-container border-0 rounded-none">
+        <table class="w-full">
+            <thead>
+                <tr>
+                    <th class="px-4 py-3.5 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">#</th>
+                    <th class="px-4 py-3.5 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">الرقم العسكري</th>
+                    <th class="px-4 py-3.5 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">الاسم الكامل</th>
+                    <th class="px-4 py-3.5 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">المجموعة</th>
+                    <th class="px-4 py-3.5 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">إجمالي الحضور</th>
+                    <th class="px-4 py-3.5 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">إجمالي الغياب</th>
+                    <th class="px-4 py-3.5 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">نسبة الحضور</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                {% for soldier in soldiers %}
+                <tr class="hover:bg-gray-50/60 transition-colors">
+                    <td class="px-4 py-3.5 text-sm text-gray-500">{{ loop.index + (page - 1) * per_page }}</td>
+                    <td class="px-4 py-3.5 text-sm font-mono text-gray-700">{{ soldier.military_number }}</td>
+                    <td class="px-4 py-3.5 text-sm font-medium text-[#0A1628]">{{ soldier.full_name }}</td>
+                    <td class="px-4 py-3.5 text-sm text-gray-700">{{ soldier.group_name }}</td>
+                    <td class="px-4 py-3.5 text-sm text-center text-emerald-700 font-medium">{{ soldier.total_present }}</td>
+                    <td class="px-4 py-3.5 text-sm text-center text-red-700 font-medium">{{ soldier.total_absent }}</td>
+                    <td class="px-4 py-3.5 text-sm text-center">
+                        <span class="badge {% if soldier.attendance_pct >= 80 %}bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20{% elif soldier.attendance_pct >= 50 %}bg-amber-50 text-amber-700 ring-1 ring-amber-600/20{% else %}bg-red-50 text-red-700 ring-1 ring-red-600/20{% endif %}">
+                            {{ soldier.attendance_pct }}%
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="px-4 py-16 text-center">
+                        <div class="empty-state">
+                            <i data-lucide="users" class="empty-state-icon"></i>
+                            <h3 class="empty-state-title">لا يوجد جنود</h3>
+                            <p class="empty-state-text">لا توجد بيانات للجنود.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% if pages > 1 %}
+<nav class="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6 pt-6 border-t border-gray-100">
+    <p class="text-sm text-gray-500">الصفحة {{ page }} من {{ pages }} ({{ total }} إجمالي)</p>
+    <div class="flex items-center gap-1.5">
+        {% set search_enc = "&search=" + (search | urlencode) if search else "" %}
+        {% set group_enc = "&group_id=" + (selected_group_id | urlencode) if selected_group_id else "" %}
+        {% set filter_params = search_enc + group_enc %}
+        {% if page > 1 %}
+        <a href="?page={{ page - 1 }}{{ filter_params }}" class="pg-btn"><i data-lucide="chevron-right" class="w-4 h-4"></i> السابق</a>
+        {% endif %}
+        {% for p in range(1, pages + 1) %}
+        <a href="?page={{ p }}{{ filter_params }}" class="{% if p == page %}pg-btn-active{% else %}pg-btn{% endif %}">{{ p }}</a>
+        {% endfor %}
+        {% if page < pages %}
+        <a href="?page={{ page + 1 }}{{ filter_params }}" class="pg-btn">التالي <i data-lucide="chevron-left" class="w-4 h-4"></i></a>
+        {% endif %}
+    </div>
+</nav>
+{% endif %}
+{% endblock %}

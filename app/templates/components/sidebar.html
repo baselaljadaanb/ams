@@ -1,0 +1,103 @@
+<aside class="sidebar fixed md:static inset-y-0 right-0 z-30 flex flex-col transform transition-transform duration-200 md:transform-none md:translate-x-0"
+       :class="mobileOpen ? 'translate-x-0' : 'translate-x-full md:translate-x-0'">
+  <div class="sidebar-logo flex items-center gap-3 px-4 py-3.5">
+    <div class="w-8 h-8 bg-navy-900 rounded-md flex items-center justify-center flex-shrink-0">
+      <i data-lucide="clipboard-check" class="w-4 h-4 text-white"></i>
+    </div>
+    <div>
+      <h2 class="font-heading font-extrabold text-sm text-white tracking-wide">نظام الحضور</h2>
+      <p class="font-heading font-bold text-[9px] text-blue-300 uppercase tracking-wider">غرفة العمليات</p>
+    </div>
+  </div>
+
+  <nav class="flex-1 overflow-y-auto py-3">
+    <p class="sidebar-section-label">الرئيسية</p>
+
+    <a href="{{ url_for('dashboard.index') }}"
+       class="nav-link {% if request.endpoint and request.endpoint.startswith('dashboard') %}nav-link-active{% endif %}">
+      <i data-lucide="layout-dashboard"></i>
+      <span>لوحة القيادة</span>
+    </a>
+
+    <a href="{{ url_for('statistics.index') }}"
+       class="nav-link {% if request.endpoint and request.endpoint.startswith('statistics') %}nav-link-active{% endif %}">
+      <i data-lucide="bar-chart-3"></i>
+      <span>الإحصائيات</span>
+    </a>
+
+    <p class="sidebar-section-label">التقارير</p>
+
+    <a href="{{ url_for('reports.daily_report') }}"
+       class="nav-link {% if request.endpoint == 'reports.daily_report' %}nav-link-active{% endif %}">
+      <i data-lucide="calendar-check"></i>
+      <span>تقرير يومي</span>
+    </a>
+    <a href="{{ url_for('reports.historical_report') }}"
+       class="nav-link {% if request.endpoint == 'reports.historical_report' %}nav-link-active{% endif %}">
+      <i data-lucide="history"></i>
+      <span>التقارير التاريخية</span>
+    </a>
+
+    {% if session.get('role') == 'admin' %}
+    <a href="{{ url_for('reports.group_report') }}"
+       class="nav-link {% if request.endpoint == 'reports.group_report' %}nav-link-active{% endif %}">
+      <i data-lucide="users"></i>
+      <span>تقرير المجموعات</span>
+    </a>
+    <a href="{{ url_for('reports.soldier_report') }}"
+       class="nav-link {% if request.endpoint == 'reports.soldier_report' %}nav-link-active{% endif %}">
+      <i data-lucide="user-check"></i>
+      <span>تقرير الجنود</span>
+    </a>
+    {% endif %}
+
+    <p class="sidebar-section-label">الإدارة</p>
+
+    {% if session.get('role') == 'admin' %}
+    <a href="{{ url_for('groups.list_groups') }}"
+       class="nav-link {% if request.endpoint and request.endpoint.startswith('groups') %}nav-link-active{% endif %}">
+      <i data-lucide="layers"></i>
+      <span>المجموعات</span>
+    </a>
+    <a href="{{ url_for('leaders.list_leaders') }}"
+       class="nav-link {% if request.endpoint and request.endpoint.startswith('leaders') %}nav-link-active{% endif %}">
+      <i data-lucide="crown"></i>
+      <span>القادة</span>
+    </a>
+    <a href="{{ url_for('soldiers.list_soldiers') }}"
+       class="nav-link {% if request.endpoint and request.endpoint.startswith('soldiers') %}nav-link-active{% endif %}">
+      <i data-lucide="shield"></i>
+      <span>الجنود</span>
+    </a>
+    {% endif %}
+
+    <a href="{{ url_for('attendance.record_attendance_get') if session.get('role') == 'leader' else url_for('attendance.admin_history') }}"
+       class="nav-link {% if request.endpoint and request.endpoint.startswith('attendance') %}nav-link-active{% endif %}">
+      <i data-lucide="clipboard-list"></i>
+      <span>الحضور</span>
+    </a>
+
+    {% if session.get('role') == 'admin' %}
+    <a href="{{ url_for('audit.list_audit_logs') }}"
+       class="nav-link {% if request.endpoint and request.endpoint.startswith('audit') %}nav-link-active{% endif %}">
+      <i data-lucide="scroll-text"></i>
+      <span>سجل التدقيق</span>
+    </a>
+    {% endif %}
+
+    <hr class="border-t border-white/5 my-3 mx-4">
+
+    <a href="{{ url_for('profile.view_profile') }}"
+       class="nav-link {% if request.endpoint and request.endpoint.startswith('profile') %}nav-link-active{% endif %}">
+      <i data-lucide="user-circle"></i>
+      <span>الملف الشخصي</span>
+    </a>
+    <form action="{{ url_for('auth.logout') }}" method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="nav-link w-full text-gray-500 hover:text-red-400 hover:bg-red-500/5">
+        <i data-lucide="log-out"></i>
+        <span>تسجيل الخروج</span>
+      </button>
+    </form>
+  </nav>
+</aside>

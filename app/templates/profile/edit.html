@@ -1,0 +1,22 @@
+{% extends "layouts/dashboard_layout.html" %}
+{% block page_title %}تعديل الملف الشخصي{% endblock %}
+{% block dashboard_content %}
+<div class="page-header">
+    <h1 class="page-title">تعديل الملف الشخصي</h1>
+    <p class="page-subtitle">تحديث معلومات الحساب الشخصية</p>
+</div>
+<div class="max-w-lg">
+    <div class="card p-6">
+        <form method="POST" action="{{ url_for('profile.edit_profile') }}">
+            <div class="mb-5">
+                <label class="form-label">الاسم الكامل</label>
+                <input type="text" name="full_name" value="{{ entity.full_name if entity else '' }}" class="form-input" required>
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button type="submit" class="btn-primary"><i data-lucide="save" class="w-4 h-4"></i> حفظ التغييرات</button>
+                <a href="{{ url_for('profile.view_profile') }}" class="btn-secondary">إلغاء</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

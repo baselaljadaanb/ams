@@ -1,0 +1,46 @@
+{% extends "layouts/dashboard_layout.html" %}
+{% block page_title %}إنشاء قائد{% endblock %}
+{% block dashboard_content %}
+<div class="max-w-lg mx-auto">
+    <div class="page-header">
+        <h1 class="page-title">إنشاء قائد</h1>
+        <p class="page-subtitle">إضافة قائد جديد إلى النظام</p>
+    </div>
+    <div class="card p-6">
+        <form method="POST" action="{{ url_for('leaders.create_leader') }}" class="space-y-5">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div>
+                <label for="full_name" class="form-label">الاسم الكامل</label>
+                <input type="text" id="full_name" name="full_name" required autofocus
+                       value="{{ full_name or '' }}"
+                       class="form-input" placeholder="أدخل الاسم الكامل">
+            </div>
+            <div>
+                <label for="pin" class="form-label">الرقم السري</label>
+                <input type="password" id="pin" name="pin" inputmode="numeric" maxlength="4" required
+                       class="form-input text-center text-2xl tracking-widest"
+                       placeholder="••••">
+            </div>
+            <div>
+                <label for="group_id" class="form-label">المجموعة</label>
+                <select id="group_id" name="group_id" required class="form-select">
+                    <option value="">-- اختر المجموعة --</option>
+                    {% for g in groups %}
+                    <option value="{{ g.id }}" {% if group_id == g.id %}selected{% endif %}>{{ g.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+                <a href="{{ url_for('leaders.list_leaders') }}" class="btn-ghost">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                    إلغاء
+                </a>
+                <button type="submit" class="btn-primary">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    إنشاء
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

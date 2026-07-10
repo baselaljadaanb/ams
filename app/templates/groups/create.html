@@ -1,0 +1,36 @@
+{% extends "layouts/dashboard_layout.html" %}
+{% block page_title %}إنشاء مجموعة{% endblock %}
+{% block dashboard_content %}
+<div class="max-w-lg mx-auto">
+    <div class="page-header">
+        <h1 class="page-title">إنشاء مجموعة</h1>
+        <p class="page-subtitle">إضافة مجموعة جديدة إلى النظام</p>
+    </div>
+    <div class="card p-6">
+        <form method="POST" action="{{ url_for('groups.create_group') }}" class="space-y-5">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div>
+                <label for="name" class="form-label">اسم المجموعة</label>
+                <input type="text" id="name" name="name" required autofocus
+                       value="{{ name or '' }}"
+                       class="form-input" placeholder="أدخل اسم المجموعة">
+            </div>
+            <div>
+                <label for="description" class="form-label">الوصف</label>
+                <textarea id="description" name="description" rows="3"
+                          class="form-input" placeholder="وصف المجموعة (اختياري)">{{ description or '' }}</textarea>
+            </div>
+            <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+                <a href="{{ url_for('groups.list_groups') }}" class="btn-ghost">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                    إلغاء
+                </a>
+                <button type="submit" class="btn-primary">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    إنشاء
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

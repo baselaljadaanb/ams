@@ -1,0 +1,103 @@
+{% extends "layouts/dashboard_layout.html" %}
+{% block page_title %}تسجيل الحضور{% endblock %}
+
+{% block dashboard_content %}
+<div class="page-header">
+  <h1 class="page-title">تسجيل الحضور</h1>
+  <p class="page-subtitle">تسجيل حضور وغياب الجنود لمجموعتك</p>
+</div>
+
+{% if soldiers %}
+<div class="card mb-6">
+  <div class="card-header">
+    <span class="card-title">قائمة الجنود</span>
+    <span class="text-xs text-gray-400 font-heading font-bold">{{ soldiers|length }} جندي</span>
+  </div>
+
+  {% if groups_with_progress is defined and groups_with_progress %}
+  <div class="card-body border-b border-gray-100">
+    <div class="flex flex-wrap gap-2">
+      {% for g in groups_with_progress %}
+      <div class="formation-group" title="{{ g.name }}: {{ g.registered }}/{{ g.total }}">
+        <span class="formation-group-name">{{ g.name }}</span>
+        <div class="formation-strip">
+          {% for status in g.dots %}
+          <span class="formation-dot {{ status }}"></span>
+          {% endfor %}
+        </div>
+        <span class="formation-stat">{{ g.registered }}/{{ g.total }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <form method="POST" action="{{ url_for('attendance.record_attendance_post') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="table-container border-0 rounded-none">
+      <table>
+        <thead>
+          <tr>
+            <th class="text-center" style="width:40px">#</th>
+            <th>الجندي</th>
+            <th>الكتيبة</th>
+            <th>السرية</th>
+            <th class="text-center">الحالة</th>
+            <th>المبرر</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for soldier in soldiers %}
+          <tr x-data="{ status: '{{ soldier.status or "" }}' }">
+            <td class="text-center text-gray-400 font-mono text-xs">{{ loop.index }}</td>
+            <td>
+              <input type="hidden" name="soldier_ids" value="{{ soldier.soldier_id }}">
+              <div class="font-heading font-bold text-sm text-gray-800">{{ soldier.soldier_name }}</div>
+              <div class="cell-mono text-gray-400">{{ soldier.military_number }}</div>
+            </td>
+            <td class="text-gray-500">{{ soldier.battalion }}</td>
+            <td class="text-gray-500">{{ soldier.company }}</td>
+            <td class="text-center">
+              <select name="statuses" x-model="status" class="form-select text-xs" style="width:130px">
+                <option value="">-- اختر --</option>
+                {% for s in statuses %}
+                <option value="{{ s }}">{{ s|replace('_', ' ')|title }}</option>
+                {% endfor %}
+              </select>
+            </td>
+            <td>
+              <input type="text" name="justifications"
+                     x-bind:disabled="!status || status === 'present'"
+                     value="{{ soldier.justification or '' }}"
+                     class="form-input text-xs"
+                     placeholder="سبب الغياب...">
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flex items-center justify-between p-4 border-t border-gray-100">
+      <a href="{{ url_for('dashboard.index') }}" class="btn btn-ghost btn-sm">
+        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        إلغاء
+      </a>
+      <button type="submit" class="btn btn-primary">
+        <i data-lucide="save" class="w-3.5 h-3.5"></i>
+        حفظ الحضور
+      </button>
+    </div>
+  </form>
+</div>
+{% else %}
+<div class="card">
+  <div class="empty-state">
+    <i data-lucide="users" class="empty-state-icon"></i>
+    <h3 class="empty-state-title">لا يوجد جنود</h3>
+    <p class="empty-state-text">لا يوجد جنود في مجموعتك.</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
