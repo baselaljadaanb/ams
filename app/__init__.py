@@ -137,3 +137,6 @@ def register_commands(app: Flask) -> None:
     from scripts.seed_admin import seed_admin_command
 
     app.cli.add_command(seed_admin_command)
+
+
+app = create_app()
